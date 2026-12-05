@@ -20,3 +20,7 @@ tmp
 *.o
 *.a
 *.log
+
+# Local Docker Compose settings and credentials
+.env
+.pghero-postgres-password*

@@ -1,0 +1,4 @@
+eval_gemfile File.expand_path("../Gemfile", __dir__)
+
+gem "propshaft"
+gem "puma"

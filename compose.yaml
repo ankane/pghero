@@ -1,0 +1,72 @@
+x-database-client: &database-client
+  PGHOST: postgres
+  PGUSER: pghero
+
+x-pghero: &pghero
+  entrypoint: ["/bin/sh", "/app/docker/pg-client.sh"]
+  secrets: [postgres_password]
+  tmpfs: [/run/pghero]
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:19
+    secrets: [postgres_password]
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    environment:
+      POSTGRES_USER: pghero
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: pghero
+    ports:
+      - "127.0.0.1:${PGHERO_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    configs:
+      - source: postgres_init
+        target: /docker-entrypoint-initdb.d/01-pghero.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  pghero:
+    <<: *pghero
+    build:
+      context: .
+      target: dashboard
+    image: pghero-local
+    environment:
+      <<: *database-client
+      DATABASE_URL: postgresql:///pghero
+      RAILS_ENV: development
+    command: ["bundle", "exec", "puma", "-b", "tcp://0.0.0.0:3000", "docker/dashboard/config.ru"]
+    ports:
+      - "127.0.0.1:${PGHERO_PORT:-3000}:3000"
+
+  test:
+    <<: *pghero
+    build:
+      context: .
+      target: test
+    image: pghero-local-test
+    profiles: ["test"]
+    environment:
+      <<: *database-client
+      RAILS_ENV: test
+    command: ["bundle", "exec", "rake", "test"]
+
+volumes:
+  postgres-data:
+
+configs:
+  postgres_init:
+    content: |
+      CREATE EXTENSION pg_stat_statements;
+      CREATE DATABASE pghero_test;
+
+secrets:
+  postgres_password:
+    environment: PGHERO_POSTGRES_SECRET

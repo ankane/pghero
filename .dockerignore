@@ -1,0 +1,10 @@
+.git
+.bundle
+.env
+.env.*
+**/*.lock
+**/tmp
+**/*.log
+coverage
+pkg
+.pghero-postgres-password*

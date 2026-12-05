@@ -20,6 +20,7 @@ Select your preferred method of installation to get started.
 
 - [Docker](guides/Docker.md)
 - [Rails](guides/Rails.md)
+- [Local development using Docker Compose](guides/Local-Development.md)
 
 ## Related Projects
 
