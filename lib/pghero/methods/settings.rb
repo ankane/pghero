@@ -3,21 +3,20 @@ module PgHero
     module Settings
       def settings
         names =
-          if server_version_num >= 180000
-            %i(
-              max_connections shared_buffers effective_cache_size maintenance_work_mem
-              checkpoint_completion_target wal_buffers default_statistics_target
-              random_page_cost effective_io_concurrency work_mem huge_pages
-              jit wal_compression io_method min_wal_size max_wal_size
-            )
-          else
-            %i(
-              max_connections shared_buffers effective_cache_size maintenance_work_mem
-              checkpoint_completion_target wal_buffers default_statistics_target
-              random_page_cost effective_io_concurrency work_mem huge_pages
-              jit wal_compression min_wal_size max_wal_size
-            )
-          end
+          %i(
+            max_connections shared_buffers effective_cache_size maintenance_work_mem
+            wal_buffers random_page_cost effective_io_concurrency maintenance_io_concurrency
+            work_mem jit wal_compression vacuum_buffer_usage_limit io_method min_wal_size max_wal_size
+          )
+        if server_version_num >= 190000
+          names.delete(:jit)
+        end
+        if server_version_num < 180000
+          names.delete(:io_method)
+        end
+        if server_version_num < 160000 || server_version_num >= 170000
+          names.delete(:vacuum_buffer_usage_limit)
+        end
         fetch_settings(names)
       end
 

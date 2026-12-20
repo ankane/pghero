@@ -1,3 +1,7 @@
+## 4.1.1 (unreleased)
+
+- Updated tune page for latest PgTune
+
 ## 4.1.0 (2026-10-20)
 
 - Restricted killing queries to current database and certain backend types - [more info](https://github.com/ankane/pghero/security/advisories/GHSA-5287-hmjh-qmqq)
