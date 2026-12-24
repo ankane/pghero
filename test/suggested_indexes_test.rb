@@ -15,6 +15,18 @@ class SuggestedIndexesTest < Minitest::Test
     assert_equal [{table: "users", columns: ["email"]}], database.suggested_indexes.map { |q| q.except(:queries, :details) }
   end
 
+  def test_index_in_other_schema
+    database.send(:execute, "CREATE SCHEMA other")
+    database.send(:execute, "CREATE TABLE other.users (email text)")
+    database.send(:execute, "CREATE INDEX ON other.users (email)")
+    query = "SELECT * FROM users WHERE email = 'person1@example.org'"
+    result = database.suggested_indexes_by_query(queries: [query])[query]
+    assert_nil result[:covering_index]
+    assert_equal [{table: "users", columns: ["email"]}], database.suggested_indexes(queries: [query]).map { |q| q.except(:queries, :details) }
+  ensure
+    database.send(:execute, "DROP SCHEMA IF EXISTS other CASCADE")
+  end
+
   def test_existing_index
     User.where("updated_at > ?", Time.now).to_a
     assert_equal [], database.suggested_indexes.map { |q| q.except(:queries, :details) }
