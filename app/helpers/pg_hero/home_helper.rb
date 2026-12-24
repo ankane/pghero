@@ -1,15 +1,11 @@
 module PgHero
   module HomeHelper
     def pghero_pretty_ident(table, schema: nil)
-      ident = table
+      ident = /\A[a-z0-9_]+\z/.match?(table) ? table : @database.quote_ident(table)
       if schema && schema != "public"
-        ident = "#{schema}.#{table}"
+        ident = "#{pghero_pretty_ident(schema)}.#{ident}"
       end
-      if /\A[a-z0-9_]+\z/.match?(ident)
-        ident
-      else
-        @database.quote_ident(ident)
-      end
+      ident
     end
 
     def pghero_js_value(value)

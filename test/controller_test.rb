@@ -39,6 +39,17 @@ class ControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_index_invalid_constraints_schema
+    database.send(:execute, "CREATE SCHEMA other")
+    database.send(:execute, "CREATE TABLE other.items (quantity integer)")
+    database.send(:execute, "ALTER TABLE other.items ADD CONSTRAINT items_quantity_check CHECK (quantity > 0) NOT VALID")
+    get pg_hero.root_path
+    assert_response :success
+    assert_match "ALTER TABLE other.items VALIDATE CONSTRAINT items_quantity_check;", response.body
+  ensure
+    database.send(:execute, "DROP SCHEMA IF EXISTS other CASCADE")
+  end
+
   def test_index_connections
     with_config({"total_connections_threshold" => 1}) do
       get pg_hero.root_path
