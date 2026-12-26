@@ -97,7 +97,6 @@ Combustion.initialize! :active_record, :action_controller do
   config.load_defaults Rails::VERSION::STRING.to_f
   config.action_controller.logger = logger
   config.active_record.logger = logger
-  config.action_dispatch.show_exceptions = :none
 
   if ractorize?
     config.eager_load = true
