@@ -7,7 +7,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - ruby: "4.0"
+          - ruby: 4.1
             gemfile: gemfiles/activerecord82.gemfile
             postgres: 19
           - ruby: "4.0"
