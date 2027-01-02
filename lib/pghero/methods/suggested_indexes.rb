@@ -19,6 +19,8 @@ module PgHero
           if best_indexes.any?
             existing_columns = Hash.new { |hash, key| hash[key] = Hash.new { |hash2, key2| hash2[key2] = [] } }
             indexes ||= self.indexes
+            schema = connection_model.connection_db_config.configuration_hash[:schema] || "public"
+            indexes = indexes.select { |i| i[:schema] == schema }
             indexes.group_by { |g| g[:using] }.each do |group, inds|
               inds.each do |i|
                 existing_columns[group][i[:table]] << i[:columns]
